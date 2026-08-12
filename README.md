@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TaskFlow
 
-## Getting Started
+Aplicación web responsive para la gestión personal de tareas, desarrollada incrementalmente mediante TDD.
 
-First, run the development server:
+## Requisitos
+
+- Node.js 24 y npm, o
+- Docker con Docker Compose.
+
+## Desarrollo local
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La aplicación queda disponible en `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verificaciones
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run test:e2e
+npm run lint
+npm run build
+```
 
-## Learn More
+La primera ejecución E2E requiere instalar Chromium:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npx playwright install chromium
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docker
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Opcionalmente, copia `.env.example` como `.env` y modifica las credenciales locales. Después ejecuta:
 
-## Deploy on Vercel
+```bash
+docker compose up --build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Los servicios son:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app`: aplicación Next.js en el puerto `3000`.
+- `database`: PostgreSQL en el puerto `5432`.
+
+El volumen `postgres_data` conserva los archivos de PostgreSQL aunque se recreen los contenedores. `docker compose down` conserva el volumen; `docker compose down -v` lo elimina junto con sus datos.
+
+La ETAPA 0 solo prepara PostgreSQL. La conexión funcional y el esquema se incorporarán cuando una historia autorizada los necesite.
+
+## Estructura
+
+```text
+src/app/                 App Router y composición de páginas
+src/features/tasks/      Dominio, aplicación, infraestructura y UI de tareas
+src/shared/              Código realmente compartido
+tests/e2e/               Pruebas Playwright
+docs/testing/            Matriz y evidencias de pruebas
+```
+
+## Metodología
+
+Cada etapa se desarrolla de forma independiente con el ciclo RED → GREEN → REFACTOR. No se implementa una historia nueva sin aprobación explícita del checkpoint anterior.
